@@ -37,6 +37,7 @@ type Values = {
   showOnHomePage: boolean;
   useAsHeroBanner: boolean;
   image: string;
+  categoryIcon: string;
   image3x2: string;
   desktopImage: string;
   tabletImage: string;
@@ -89,6 +90,7 @@ const initialValues: Values = {
   showOnHomePage: false,
   useAsHeroBanner: false,
   image: "",
+  categoryIcon: "",
   image3x2: "",
   desktopImage: "",
   tabletImage: "",
@@ -124,6 +126,7 @@ const schema = Yup.object({
   showOnHomePage: Yup.boolean(),
   useAsHeroBanner: Yup.boolean(),
   image: Yup.string(),
+  categoryIcon: Yup.string(),
   image3x2: Yup.string(),
   desktopImage: Yup.string(),
   tabletImage: Yup.string(),
@@ -244,6 +247,7 @@ export function CategoryForm({ module, recordId }: AdminFormProps) {
         showOnHomePage: Boolean(r.showOnHomePage ?? false),
         useAsHeroBanner: Boolean(r.useAsHeroBanner ?? false),
         image: String(r.image ?? ""),
+        categoryIcon: String(r.categoryIcon ?? ""),
         image3x2: String(r.image3x2 ?? ""),
         desktopImage: String(r.desktopImage ?? r.desktopBanner ?? r.bannerImage ?? ""),
         tabletImage: String(r.tabletImage ?? r.tabletBanner ?? ""),
@@ -281,6 +285,7 @@ export function CategoryForm({ module, recordId }: AdminFormProps) {
       showOnHomePage: v.showOnHomePage,
       useAsHeroBanner: v.useAsHeroBanner,
       image: v.image || null,
+      categoryIcon: v.categoryIcon || null,
       image3x2: v.image3x2 || null,
       desktopImage: v.desktopImage || null,
       tabletImage: v.tabletImage || null,
@@ -392,7 +397,7 @@ export function CategoryForm({ module, recordId }: AdminFormProps) {
                 label="Short Description"
                 required
                 maxLength={SHORT_DESC_MAX}
-                // hint={`${formik.values.shortDescription.length}/${SHORT_DESC_MAX}`}
+              // hint={`${formik.values.shortDescription.length}/${SHORT_DESC_MAX}`}
               />
             </FormFullWidth>
             <FormFullWidth>
@@ -409,39 +414,48 @@ export function CategoryForm({ module, recordId }: AdminFormProps) {
         )}
 
         {currentStep === 2 && (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <FormImageUpload
-              formik={formik}
-              name="desktopImage"
-              label="Desktop Category Banner (3:1, max 1920px)"
-              uploadPath={UPLOAD_PATHS.categories.banner}
-              imageType="category_banner"
-              previewMode="full"
-            />
-            <FormImageUpload
-              formik={formik}
-              name="tabletImage"
-              label="Tablet Category Banner (2:1, max 1200px)"
-              uploadPath={UPLOAD_PATHS.categories.banner}
-              imageType="category_banner"
-              previewMode="full"
-            />
-            <FormImageUpload
-              formik={formik}
-              name="mobileImage"
-              label="Mobile Category Banner (3:2, max 800px)"
-              uploadPath={UPLOAD_PATHS.categories.mobile}
-              imageType="category_mobile"
-              previewMode="full"
-            />
-            <FormImageUpload
-              formik={formik}
-              name="image"
-              label="Category Image (1:1)"
-              uploadPath={UPLOAD_PATHS.categories.image}
-              imageType="category"
-              previewMode="full"
-            />
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
+            <div className="col-span-5">
+              <FormImageUpload
+                formik={formik}
+                name="desktopImage"
+                label="Desktop Category Banner (3:1, max 1920px)"
+                uploadPath={UPLOAD_PATHS.categories.banner}
+                imageType="category_banner"
+                previewMode="full"
+              />
+            </div>
+            <div className="col-span-4">
+              <FormImageUpload
+                formik={formik}
+                name="tabletImage"
+                label="Tablet Category Banner (2:1, max 1200px)"
+                uploadPath={UPLOAD_PATHS.categories.banner}
+                imageType="category_banner"
+                previewMode="full"
+              />
+            </div>
+            <div className="col-span-3">
+              <FormImageUpload
+                formik={formik}
+                name="mobileImage"
+                label="Mobile Category Banner (3:2, max 800px)"
+                uploadPath={UPLOAD_PATHS.categories.mobile}
+                imageType="category_mobile"
+                previewMode="full"
+              />
+            </div>
+            <div className="col-span-3">
+              <FormImageUpload
+                formik={formik}
+                name="image"
+                label="Category Image (1:1)"
+                uploadPath={UPLOAD_PATHS.categories.image}
+                imageType="category"
+                previewMode="full"
+              />
+            </div>
+            <div className="col-span-3">
             <FormImageUpload
               formik={formik}
               name="image3x2"
@@ -450,6 +464,8 @@ export function CategoryForm({ module, recordId }: AdminFormProps) {
               imageType="category"
               previewMode="full"
             />
+            </div>
+            <div className="col-span-3">
             <FormImageUpload
               formik={formik}
               name="video"
@@ -458,6 +474,19 @@ export function CategoryForm({ module, recordId }: AdminFormProps) {
               mediaType="video"
               previewMode="full"
             />
+            </div>
+            <div className="col-span-3">
+            <FormImageUpload
+              formik={formik}
+              name="categoryIcon"
+              label="Category Icon (square image or SVG)"
+              uploadPath={UPLOAD_PATHS.categories.image}
+              imageType="category"
+              hint="Use a square, transparent icon for best results."
+              previewMode="full"
+            />
+
+            </div>
           </div>
         )}
 
