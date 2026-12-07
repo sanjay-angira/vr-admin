@@ -33,7 +33,9 @@ export function AdminModuleTable({ module }: AdminModuleTableProps) {
   const apiPath = getAdminModuleApiPath(module);
   const listApiPath =
     module === "categories" ? API_ENDPOINTS.CATEGORIES.REORDER_LIST : apiPath;
-  const sortColumn = config?.sortColumn ?? "id";
+  const sortColumn =
+    module === "products" ? "position" : config?.sortColumn ?? "id";
+  const sortOrder = module === "products" ? "ASC" : "DESC";
   const [data, setData] = useState<Record<string, unknown>[]>([]);
   const [count, setCount] = useState(0);
   const [search, setSearch] = useState("");
@@ -113,7 +115,7 @@ export function AdminModuleTable({ module }: AdminModuleTableProps) {
         pageNumber,
         pageSize,
         column: sortColumn,
-        order: "DESC",
+        order: sortOrder,
         ...(debouncedSearch ? { search: debouncedSearch } : {}),
         ...(module === "products" && categoryId ? { categoryId } : {}),
       });
@@ -126,23 +128,39 @@ export function AdminModuleTable({ module }: AdminModuleTableProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [categoryId, config, debouncedSearch, listApiPath, module, pageNumber, pageSize, sortColumn]);
+  }, [categoryId, config, debouncedSearch, listApiPath, module, pageNumber, pageSize, sortColumn, sortOrder]);
 
   const handleReorder = useCallback(
     async (rows: Record<string, unknown>[]) => {
-      if ((module !== "banners" && module !== "categories") || isReordering) return;
+      if (
+        module !== "banners" &&
+        module !== "categories" &&
+        module !== "products"
+      ) {
+        return;
+      }
+      if (isReordering) return;
 
       const ids = rows.map((row) => Number(row.id));
-      const label = module === "banners" ? "banner" : "category";
+      const label =
+        module === "banners"
+          ? "banner"
+          : module === "categories"
+            ? "category"
+            : "product";
       if (ids.some((id) => !Number.isSafeInteger(id) || id <= 0)) {
         setError(`Could not save ${label} order because an ID is invalid.`);
         return;
       }
 
       const previousData = data;
+      const pageOffset = (pageNumber - 1) * pageSize;
       const orderedRows = rows.map((row, index) => ({
         ...row,
-        position: index + 1,
+        position:
+          module === "products"
+            ? (pageOffset + index + 1) * 1000
+            : index + 1,
       }));
       setData(orderedRows);
       setIsReordering(true);
@@ -151,8 +169,14 @@ export function AdminModuleTable({ module }: AdminModuleTableProps) {
       try {
         if (module === "banners") {
           await putData(API_ENDPOINTS.BANNERS.REORDER, { bannerIds: ids });
-        } else {
+        } else if (module === "categories") {
           await putData(API_ENDPOINTS.CATEGORIES.REORDER, { categoryIds: ids });
+        } else {
+          await putData(API_ENDPOINTS.PRODUCTS.REORDER, {
+            productIds: ids,
+            pageNumber,
+            pageSize,
+          });
         }
       } catch {
         setData(previousData);
@@ -161,7 +185,7 @@ export function AdminModuleTable({ module }: AdminModuleTableProps) {
         setIsReordering(false);
       }
     },
-    [data, isReordering, module]
+    [data, isReordering, module, pageNumber, pageSize]
   );
 
   useEffect(() => {
@@ -180,7 +204,7 @@ export function AdminModuleTable({ module }: AdminModuleTableProps) {
             pageNumber,
             pageSize,
             column: sortColumn,
-            order: "DESC",
+            order: sortOrder,
             ...(debouncedSearch ? { search: debouncedSearch } : {}),
             ...(module === "products" && categoryId ? { categoryId } : {}),
           },
@@ -211,7 +235,7 @@ export function AdminModuleTable({ module }: AdminModuleTableProps) {
     fetchTableData();
 
     return () => controller.abort();
-  }, [categoryId, config, debouncedSearch, isCategoryFilterReady, listApiPath, module, pageNumber, pageSize, sortColumn]);
+  }, [categoryId, config, debouncedSearch, isCategoryFilterReady, listApiPath, module, pageNumber, pageSize, sortColumn, sortOrder]);
 
   if (!config) {
     return null;
@@ -241,7 +265,9 @@ export function AdminModuleTable({ module }: AdminModuleTableProps) {
         columns={columns}
         data={data}
         reorderable={
-          (module === "banners" || module === "categories") &&
+          (module === "banners" ||
+            module === "categories" ||
+            (module === "products" && !categoryId)) &&
           !search.trim() &&
           !debouncedSearch &&
           !isLoading

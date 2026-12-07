@@ -46,6 +46,7 @@ export const API_ENDPOINTS = {
 
   PRODUCTS: {
     LIST: "products",
+    REORDER: "products/reorder/list",
     CREATE: "products",
     DETAILS: (id: number | string) => `products/${id}`,
     UPDATE: (id: number | string) => `products/${id}`,
