@@ -2,6 +2,24 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { GripVertical } from "lucide-react";
 import { FormDropdown } from "@/components/admin/forms/shared/FormDropdown";
 import { DeleteConfirmationModal } from "@/components/admin/shared/DeleteConfirmationModal";
 import { Button } from "@/components/common/Button";
@@ -22,6 +40,9 @@ export type DataTableProps<T extends object> = {
   description?: string;
   columns: DataTableColumn<T>[];
   data: T[];
+  reorderable?: boolean;
+  isReordering?: boolean;
+  onReorder?: (rows: T[]) => void | Promise<void>;
   count?: number;
   actions?: DataTableAction[];
   addLabel?: string;
@@ -134,6 +155,9 @@ function ActionIconButton({
 export function DataTable<T extends object>({
   columns,
   data,
+  reorderable = false,
+  isReordering = false,
+  onReorder,
   count,
   actions = [],
   addLabel = "Add new",
@@ -201,10 +225,29 @@ export function DataTable<T extends object>({
   const showRowActions = showView || showEdit || showDelete;
   const showToolbar = showAdd || searchable || Boolean(toolbarContent);
   const hasActiveSearch = Boolean(query.trim());
+  const rowIds = displayData.map((row, index) =>
+    String(getRowId?.(row, index) ?? index)
+  );
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
   const emptyText =
     hasActiveSearch && displayData.length === 0
       ? `No results for "${query.trim()}".`
       : emptyMessage;
+
+  function handleDragEnd(event: DragEndEvent) {
+    if (!reorderable || !onReorder || isReordering || !event.over) return;
+
+    const activeIndex = rowIds.indexOf(String(event.active.id));
+    const overIndex = rowIds.indexOf(String(event.over.id));
+    if (activeIndex < 0 || overIndex < 0 || activeIndex === overIndex) return;
+
+    void onReorder(arrayMove(displayData, activeIndex, overIndex));
+  }
 
   function handleSearchChange(value: string) {
     if (isControlledSearch) {
@@ -288,111 +331,155 @@ export function DataTable<T extends object>({
         </p>
       )}
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left text-sm">
-          <thead>
-            <tr className="border-b border-zinc-100 bg-zinc-50/80 text-xs uppercase tracking-wide text-zinc-500">
-              {columns.map((column) => (
-                <th
-                  key={column.key}
-                  className={`px-5 py-3 font-medium ${column.headerClassName ?? ""}`}
-                >
-                  {column.header}
-                </th>
-              ))}
-              {showRowActions && (
-                <th className="px-5 py-3 text-right font-medium">Actions</th>
-              )}
-            </tr>
-          </thead>
-
-          <tbody>
-            {isLoading && displayData.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={columns.length + (showRowActions ? 1 : 0)}
-                  className="px-5 py-16 text-center"
-                >
-                  <div className="flex flex-col items-center gap-3">
-                    <span
-                      className="h-6 w-6 animate-spin rounded-full border-2 border-zinc-300 border-t-zinc-700"
-                      aria-hidden="true"
-                    />
-                    <p className="text-sm text-zinc-500">Loading...</p>
-                  </div>
-                </td>
-              </tr>
-            ) : displayData.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={columns.length + (showRowActions ? 1 : 0)}
-                  className="px-5 py-12 text-center text-sm text-zinc-500"
-                >
-                  {emptyText}
-                </td>
-              </tr>
-            ) : (
-              displayData.map((row, index) => {
-                const rowId = getRowId?.(row, index) ?? index;
-
-                return (
-                  <tr
-                    key={rowId}
-                    className="border-b border-zinc-50 last:border-0 hover:bg-zinc-50/80"
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <thead>
+              <tr className="border-b border-zinc-100 bg-zinc-50/80 text-xs uppercase tracking-wide text-zinc-500">
+                {reorderable && (
+                  <th className="w-12 px-2 py-3 text-center font-medium">
+                    <span className="sr-only">Reorder</span>
+                  </th>
+                )}
+                {columns.map((column) => (
+                  <th
+                    key={column.key}
+                    className={`px-5 py-3 font-medium ${column.headerClassName ?? ""}`}
                   >
-                    {columns.map((column) => (
-                      <td
-                        key={column.key}
-                        className={`px-5 py-3.5 text-zinc-700 ${column.className ?? ""}`}
-                      >
-                        {column.cell
-                          ? column.cell(row, index)
-                          : formatCellValue(getNestedValue(row, column.key))}
-                      </td>
-                    ))}
+                    {column.header}
+                  </th>
+                ))}
+                {showRowActions && (
+                  <th className="px-5 py-3 text-right font-medium">Actions</th>
+                )}
+              </tr>
+            </thead>
 
-                    {showRowActions && (
-                      <td className="px-5 py-3.5">
-                        <div className="flex items-center justify-end gap-1">
-                          {showView && (onView || viewHref) && (
-                            <ActionIconButton
-                              label="View"
-                              onClick={onView ? () => onView(row) : undefined}
-                              href={viewHref?.(row)}
-                            >
-                              <ViewIcon />
-                            </ActionIconButton>
-                          )}
-
-                          {showEdit && (onEdit || editHref) && (
-                            <ActionIconButton
-                              label="Edit"
-                              onClick={onEdit ? () => onEdit(row) : undefined}
-                              href={editHref?.(row)}
-                            >
-                              <EditIcon />
-                            </ActionIconButton>
-                          )}
-
-                          {showDelete && onDelete && (
-                            <ActionIconButton
-                              label="Delete"
-                              variant="danger"
-                              onClick={() => setPendingDeleteRow(row)}
-                            >
-                              <DeleteIcon />
-                            </ActionIconButton>
-                          )}
-                        </div>
-                      </td>
-                    )}
+            <tbody>
+              <SortableContext
+                items={reorderable ? rowIds : []}
+                strategy={verticalListSortingStrategy}
+              >
+                {isLoading && displayData.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={
+                        columns.length +
+                        (showRowActions ? 1 : 0) +
+                        (reorderable ? 1 : 0)
+                      }
+                      className="px-5 py-16 text-center"
+                    >
+                      <div className="flex flex-col items-center gap-3">
+                        <span
+                          className="h-6 w-6 animate-spin rounded-full border-2 border-zinc-300 border-t-zinc-700"
+                          aria-hidden="true"
+                        />
+                        <p className="text-sm text-zinc-500">Loading...</p>
+                      </div>
+                    </td>
                   </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
+                ) : displayData.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={
+                        columns.length +
+                        (showRowActions ? 1 : 0) +
+                        (reorderable ? 1 : 0)
+                      }
+                      className="px-5 py-12 text-center text-sm text-zinc-500"
+                    >
+                      {emptyText}
+                    </td>
+                  </tr>
+                ) : (
+                  displayData.map((row, index) => {
+                    const rowId = rowIds[index];
+                    const cells = (
+                      <>
+                        {columns.map((column) => (
+                          <td
+                            key={column.key}
+                            className={`px-5 py-3.5 text-zinc-700 ${column.className ?? ""}`}
+                          >
+                            {column.cell
+                              ? column.cell(row, index)
+                              : formatCellValue(
+                                  getNestedValue(row, column.key)
+                                )}
+                          </td>
+                        ))}
+
+                        {showRowActions && (
+                          <td className="px-5 py-3.5">
+                            <div className="flex items-center justify-end gap-1">
+                              {showView && (onView || viewHref) && (
+                                <ActionIconButton
+                                  label="View"
+                                  onClick={
+                                    onView ? () => onView(row) : undefined
+                                  }
+                                  href={viewHref?.(row)}
+                                >
+                                  <ViewIcon />
+                                </ActionIconButton>
+                              )}
+
+                              {showEdit && (onEdit || editHref) && (
+                                <ActionIconButton
+                                  label="Edit"
+                                  onClick={
+                                    onEdit ? () => onEdit(row) : undefined
+                                  }
+                                  href={editHref?.(row)}
+                                >
+                                  <EditIcon />
+                                </ActionIconButton>
+                              )}
+
+                              {showDelete && onDelete && (
+                                <ActionIconButton
+                                  label="Delete"
+                                  variant="danger"
+                                  onClick={() => setPendingDeleteRow(row)}
+                                >
+                                  <DeleteIcon />
+                                </ActionIconButton>
+                              )}
+                            </div>
+                          </td>
+                        )}
+                      </>
+                    );
+
+                    return reorderable ? (
+                      <SortableTableRow
+                        key={rowId}
+                        id={rowId}
+                        index={index}
+                        disabled={isLoading || isReordering}
+                      >
+                        {cells}
+                      </SortableTableRow>
+                    ) : (
+                      <tr
+                        key={rowId}
+                        className="border-b border-zinc-50 last:border-0 hover:bg-zinc-50/80"
+                      >
+                        {cells}
+                      </tr>
+                    );
+                  })
+                )}
+              </SortableContext>
+            </tbody>
+          </table>
+        </div>
+      </DndContext>
 
       {isPaginated && (
         <div className="relative z-10 flex flex-col gap-3 overflow-visible border-t border-zinc-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
@@ -458,6 +545,55 @@ export function DataTable<T extends object>({
       />
     )}
     </>
+  );
+}
+
+function SortableTableRow({
+  id,
+  index,
+  disabled,
+  children,
+}: {
+  id: string;
+  index: number;
+  disabled: boolean;
+  children: React.ReactNode;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id, disabled });
+
+  return (
+    <tr
+      ref={setNodeRef}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
+      }}
+      className={`border-b border-zinc-50 last:border-0 hover:bg-zinc-50/80 ${
+        isDragging ? "relative z-10 bg-white shadow-md" : ""
+      }`}
+    >
+      <td className="w-12 px-2 py-3.5 text-center">
+        <button
+          type="button"
+          {...attributes}
+          {...listeners}
+          disabled={disabled}
+          aria-label={`Reorder row ${index + 1}`}
+          title="Drag to reorder"
+          className="inline-flex touch-none cursor-grab items-center justify-center rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 active:cursor-grabbing disabled:cursor-not-allowed"
+        >
+          <GripVertical size={18} aria-hidden="true" />
+        </button>
+      </td>
+      {children}
+    </tr>
   );
 }
 

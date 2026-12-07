@@ -37,6 +37,7 @@ export const CategoryComponentColumns: AdminTableColumnDefinition[] = [
   { label: "Image", property: "image", type: "text", datatype: "images", visible: true, cssClasses: ["font-medium"] },
   { label: "Mobile Image", property: "mobileImage", type: "text", datatype: "images", visible: true, cssClasses: ["font-medium"] },
   { label: "Parent Category", property: "parentCategory", type: "text", datatype: "parentCategory", visible: true },
+  { label: "Position", property: "position", type: "text", datatype: "text", visible: true, cssClasses: ["font-medium"] },
   { label: "Status", property: "isActive", type: "text", datatype: "status", visible: true, cssClasses: ["font-medium"] },
   { label: "Created On", property: "createdAt", type: "text", datatype: "date", visible: true, cssClasses: ["font-medium"] },
   { label: "Updated On", property: "updatedAt", type: "text", datatype: "date", visible: true, cssClasses: ["font-medium"] },

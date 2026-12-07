@@ -12,7 +12,8 @@ import type { AdminModuleKey } from "@/components/admin/commonTable/adminModuleT
 import { buildAdminTableColumns } from "@/components/admin/commonTable/buildAdminTableColumns";
 import { FormDropdown } from "@/components/admin/forms/shared/FormDropdown";
 import { fetchCategoriesOptions } from "@/components/admin/forms/shared/fetchOptions";
-import { deleteData, getData } from "@/services/api/apiService";
+import { API_ENDPOINTS } from "@/services/api/API_ENDPOINT";
+import { deleteData, getData, putData } from "@/services/api/apiService";
 import axios from "axios";
 
 function readCategoryFilterFromUrl(): string {
@@ -30,6 +31,8 @@ type AdminModuleTableProps = {
 export function AdminModuleTable({ module }: AdminModuleTableProps) {
   const config = getAdminModuleTableConfig(module);
   const apiPath = getAdminModuleApiPath(module);
+  const listApiPath =
+    module === "categories" ? API_ENDPOINTS.CATEGORIES.REORDER_LIST : apiPath;
   const sortColumn = config?.sortColumn ?? "id";
   const [data, setData] = useState<Record<string, unknown>[]>([]);
   const [count, setCount] = useState(0);
@@ -45,6 +48,7 @@ export function AdminModuleTable({ module }: AdminModuleTableProps) {
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [isLoading, setIsLoading] = useState(true);
+  const [isReordering, setIsReordering] = useState(false);
   const [error, setError] = useState("");
   const isFirstSearchChange = useRef(true);
   const previousDebouncedSearch = useRef(debouncedSearch);
@@ -105,7 +109,7 @@ export function AdminModuleTable({ module }: AdminModuleTableProps) {
     setError("");
 
     try {
-      const response = await getData(apiPath, {
+      const response = await getData(listApiPath, {
         pageNumber,
         pageSize,
         column: sortColumn,
@@ -122,7 +126,43 @@ export function AdminModuleTable({ module }: AdminModuleTableProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [apiPath, categoryId, config, debouncedSearch, module, pageNumber, pageSize, sortColumn]);
+  }, [categoryId, config, debouncedSearch, listApiPath, module, pageNumber, pageSize, sortColumn]);
+
+  const handleReorder = useCallback(
+    async (rows: Record<string, unknown>[]) => {
+      if ((module !== "banners" && module !== "categories") || isReordering) return;
+
+      const ids = rows.map((row) => Number(row.id));
+      const label = module === "banners" ? "banner" : "category";
+      if (ids.some((id) => !Number.isSafeInteger(id) || id <= 0)) {
+        setError(`Could not save ${label} order because an ID is invalid.`);
+        return;
+      }
+
+      const previousData = data;
+      const orderedRows = rows.map((row, index) => ({
+        ...row,
+        position: index + 1,
+      }));
+      setData(orderedRows);
+      setIsReordering(true);
+      setError("");
+
+      try {
+        if (module === "banners") {
+          await putData(API_ENDPOINTS.BANNERS.REORDER, { bannerIds: ids });
+        } else {
+          await putData(API_ENDPOINTS.CATEGORIES.REORDER, { categoryIds: ids });
+        }
+      } catch {
+        setData(previousData);
+        setError(`Failed to save ${label} order. Please try again.`);
+      } finally {
+        setIsReordering(false);
+      }
+    },
+    [data, isReordering, module]
+  );
 
   useEffect(() => {
     if (!config || (module === "products" && !isCategoryFilterReady)) return;
@@ -135,7 +175,7 @@ export function AdminModuleTable({ module }: AdminModuleTableProps) {
 
       try {
         const response = await getData(
-          apiPath,
+          listApiPath,
           {
             pageNumber,
             pageSize,
@@ -171,7 +211,7 @@ export function AdminModuleTable({ module }: AdminModuleTableProps) {
     fetchTableData();
 
     return () => controller.abort();
-  }, [apiPath, categoryId, config, debouncedSearch, isCategoryFilterReady, module, pageNumber, pageSize, sortColumn]);
+  }, [categoryId, config, debouncedSearch, isCategoryFilterReady, listApiPath, module, pageNumber, pageSize, sortColumn]);
 
   if (!config) {
     return null;
@@ -200,15 +240,27 @@ export function AdminModuleTable({ module }: AdminModuleTableProps) {
       <DataTable<Record<string, unknown>>
         columns={columns}
         data={data}
+        reorderable={
+          (module === "banners" || module === "categories") &&
+          !search.trim() &&
+          !debouncedSearch &&
+          !isLoading
+        }
+        isReordering={isReordering}
+        onReorder={handleReorder}
         count={count}
         isLoading={isLoading}
-        pageNumber={pageNumber}
-        pageSize={pageSize}
-        onPageChange={setPageNumber}
-        onPageSizeChange={(nextPageSize) => {
-          setPageSize(nextPageSize);
-          setPageNumber(1);
-        }}
+        pageNumber={module === "categories" ? undefined : pageNumber}
+        pageSize={module === "categories" ? undefined : pageSize}
+        onPageChange={module === "categories" ? undefined : setPageNumber}
+        onPageSizeChange={
+          module === "categories"
+            ? undefined
+            : (nextPageSize) => {
+                setPageSize(nextPageSize);
+                setPageNumber(1);
+              }
+        }
         actions={config.actions}
         addLabel={config.addLabel}
         addHref={supportsAdd ? `/${module}/add` : undefined}
