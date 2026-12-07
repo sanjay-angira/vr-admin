@@ -1,6 +1,23 @@
 "use client";
 
-import { CloudUpload, ImagePlus, Loader2, X } from "lucide-react";
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  rectSortingStrategy,
+  sortableKeyboardCoordinates,
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { CloudUpload, GripVertical, ImagePlus, Loader2, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/common/Button";
 import {
@@ -651,9 +668,89 @@ export function ImageUploadField({
   );
 }
 
+function SortableImageTile({
+  image,
+  label,
+  index,
+  reorderable,
+  deleting,
+  onPreview,
+  onRemove,
+}: {
+  image: string;
+  label: string;
+  index: number;
+  reorderable: boolean;
+  deleting: boolean;
+  onPreview: () => void;
+  onRemove: () => void;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: image, disabled: !reorderable || deleting });
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
+      }}
+      className={`relative w-28 ${isDragging ? "z-10 opacity-70" : ""}`}
+    >
+      <button
+        type="button"
+        onClick={onPreview}
+        className="block overflow-hidden rounded-lg border border-zinc-200 shadow-sm"
+        aria-label={`View ${label} ${index + 1} full size`}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={image}
+          alt={`${label} ${index + 1}`}
+          className="h-28 w-28 cursor-zoom-in object-cover"
+        />
+      </button>
+      {reorderable && (
+        <button
+          ref={setActivatorNodeRef}
+          type="button"
+          {...attributes}
+          {...listeners}
+          aria-label={`Reorder ${label} ${index + 1}`}
+          title="Drag to reorder"
+          className="absolute left-1 top-1 inline-flex h-7 w-7 touch-none items-center justify-center rounded bg-white/90 text-zinc-600 shadow hover:bg-white hover:text-zinc-900"
+        >
+          <GripVertical className="h-4 w-4" aria-hidden="true" />
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={onRemove}
+        disabled={deleting}
+        className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white shadow disabled:opacity-60"
+        aria-label="Remove image"
+      >
+        {deleting ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+        ) : (
+          <X className="h-3.5 w-3.5" />
+        )}
+      </button>
+    </div>
+  );
+}
+
 type MultiImageUploadFieldProps = BaseUploadFieldProps & {
   values: string[];
   onChange: (urls: string[]) => void;
+  reorderable?: boolean;
 };
 
 export function MultiImageUploadField({
@@ -667,6 +764,7 @@ export function MultiImageUploadField({
   className,
   imageType,
   entityId,
+  reorderable = false,
 }: MultiImageUploadFieldProps) {
   const uploadKeysRef = useRef<Record<string, string>>({});
   const [modalOpen, setModalOpen] = useState(false);
@@ -674,6 +772,12 @@ export function MultiImageUploadField({
   const [actionError, setActionError] = useState("");
   const [fullViewSrc, setFullViewSrc] = useState("");
   const displayError = error || actionError;
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
   function rememberUploadKey(location: string, key?: string) {
     if (key?.trim()) {
@@ -727,6 +831,16 @@ export function MultiImageUploadField({
     onChange(nextValues);
   }
 
+  function handleDragEnd(event: DragEndEvent) {
+    if (!reorderable || !event.over || event.active.id === event.over.id) return;
+
+    const oldIndex = values.findIndex((value) => value === event.active.id);
+    const newIndex = values.findIndex((value) => value === event.over?.id);
+    if (oldIndex < 0 || newIndex < 0) return;
+
+    onChange(arrayMove(values, oldIndex, newIndex));
+  }
+
   return (
     <div className={`md:col-span-2 ${className ?? ""}`}>
       <FormLabel label={label} required={required} />
@@ -741,37 +855,34 @@ export function MultiImageUploadField({
       </button>
 
       {values.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-4">
-          {values.map((image, index) => (
-            <div key={`${image}-${index}`} className="relative w-28">
-              <button
-                type="button"
-                onClick={() => setFullViewSrc(image)}
-                className="block overflow-hidden rounded-lg border border-zinc-200 shadow-sm"
-                aria-label={`View ${label} ${index + 1} full size`}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={image}
-                  alt={label}
-                  className="h-28 w-full cursor-zoom-in object-cover"
-                />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleRemove(image)}
-                disabled={deletingUrl === image}
-                className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white shadow disabled:opacity-60"
-                aria-label="Remove image"
-              >
-                {deletingUrl === image ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <X className="h-3.5 w-3.5" />
-                )}
-              </button>
-            </div>
-          ))}
+        <div className="mt-4">
+          {reorderable && values.length > 1 && (
+            <p className="mb-2 text-xs text-zinc-500">
+              Drag photos to change their display order.
+            </p>
+          )}
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext items={values} strategy={rectSortingStrategy}>
+              <div className="flex flex-wrap gap-4">
+                {values.map((image, index) => (
+                  <SortableImageTile
+                    key={`${image}-${index}`}
+                    image={image}
+                    label={label}
+                    index={index}
+                    reorderable={reorderable}
+                    deleting={deletingUrl === image}
+                    onPreview={() => setFullViewSrc(image)}
+                    onRemove={() => handleRemove(image)}
+                  />
+                ))}
+              </div>
+            </SortableContext>
+          </DndContext>
         </div>
       )}
 

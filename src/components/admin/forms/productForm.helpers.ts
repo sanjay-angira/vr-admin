@@ -429,8 +429,26 @@ export function normalizeImageArray(value: unknown): string[] {
   if (!value) return [];
   if (typeof value === "string") return value.trim() ? [value.trim()] : [];
   const arr = Array.isArray(value) ? value : typeof value === "object" ? Object.values(value as Record<string, unknown>) : [value];
+  const orderedArray = arr
+    .map((item, index) => {
+      const rawSortOrder =
+        item && typeof item === "object"
+          ? (item as Record<string, unknown>).sortOrder
+          : undefined;
+      const sortOrder =
+        rawSortOrder === null || rawSortOrder === undefined
+          ? Number.NaN
+          : Number(rawSortOrder);
+      return {
+        item,
+        index,
+        sortOrder: Number.isFinite(sortOrder) ? sortOrder : index,
+      };
+    })
+    .sort((a, b) => a.sortOrder - b.sortOrder || a.index - b.index)
+    .map(({ item }) => item);
   const seen = new Set<string>();
-  return arr
+  return orderedArray
     .map((item) => {
       if (typeof item === "string") return item.trim();
       if (item && typeof item === "object") {

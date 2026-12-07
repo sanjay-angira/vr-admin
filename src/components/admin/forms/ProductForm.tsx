@@ -350,6 +350,7 @@ function VariantPanel({
                 label="Variant Images"
                 values={variant.images}
                 onChange={(urls) => formik.setFieldValue(`${prefix}.images`, urls)}
+                reorderable
                 uploadPath={UPLOAD_PATHS.variantImages}
                 imageType="product"
               />
