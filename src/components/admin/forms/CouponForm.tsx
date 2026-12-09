@@ -235,7 +235,7 @@ export function CouponForm({ module, recordId }: AdminFormProps) {
         )}
 
         {currentStep === 2 && (
-          <FormGrid>
+          // <FormGrid>
             <FormImageUpload
               formik={formik}
               name="image"
@@ -243,7 +243,7 @@ export function CouponForm({ module, recordId }: AdminFormProps) {
               uploadPath={UPLOAD_PATHS.coupons}
               previewMode="full"
             />
-          </FormGrid>
+          // </FormGrid>
         )}
 
         {currentStep === 3 && (

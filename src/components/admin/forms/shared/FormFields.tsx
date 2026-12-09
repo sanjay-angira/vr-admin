@@ -376,3 +376,8 @@ export function FormGrid({ children }: { children: React.ReactNode }) {
 export function FormFullWidth({ children }: { children: React.ReactNode }) {
   return <div className="md:col-span-2">{children}</div>;
 }
+
+
+export function FormGridForBanners({ children }: { children: React.ReactNode }) {
+  return <div className="grid grid-cols-1 gap-5 md:grid-cols-12">{children}</div>;
+}

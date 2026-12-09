@@ -16,6 +16,7 @@ import {
   FormInput,
   FormSelect,
   FormToggle,
+  FormGridForBanners,
 } from "./shared/FormFields";
 import { FormStepper } from "./shared/FormStepper";
 import { useAdminCrudForm } from "./shared/useAdminCrudForm";
@@ -206,32 +207,38 @@ export function OfferForm({ module, recordId }: AdminFormProps) {
         )}
 
         {currentStep === 2 && (
-          <FormGrid>
-            <FormImageUpload
-              formik={formik}
-              name="desktopImage"
-              label="Desktop Offer Image (3:1, max 1920px)"
-              uploadPath={UPLOAD_PATHS.offers}
-              imageType="offer_desktop"
-              previewMode="full"
-            />
-            <FormImageUpload
-              formik={formik}
-              name="tabletImage"
-              label="Tablet Offer Image (2:1, max 1200px)"
-              uploadPath={UPLOAD_PATHS.offers}
-              imageType="offer_tablet"
-              previewMode="full"
-            />
-            <FormImageUpload
-              formik={formik}
-              name="mobileImage"
-              label="Mobile Offer Image (3:2, max 800px)"
-              uploadPath={UPLOAD_PATHS.offers}
-              imageType="offer_mobile"
-              previewMode="full"
-            />
-          </FormGrid>
+          <FormGridForBanners>
+            <div className="md:col-span-5">
+              <FormImageUpload
+                formik={formik}
+                name="desktopImage"
+                label="Desktop Offer Image (3:1, max 1920px)"
+                uploadPath={UPLOAD_PATHS.offers}
+                imageType="offer_desktop"
+                previewMode="full"
+              />
+            </div>
+            <div className="md:col-span-4">
+              <FormImageUpload
+                formik={formik}
+                name="tabletImage"
+                label="Tablet Offer Image (2:1, max 1200px)"
+                uploadPath={UPLOAD_PATHS.offers}
+                imageType="offer_tablet"
+                previewMode="full"
+              />
+            </div>
+            <div className="md:col-span-3">
+              <FormImageUpload
+                formik={formik}
+                name="mobileImage"
+                label="Mobile Offer Image (3:2, max 800px)"
+                uploadPath={UPLOAD_PATHS.offers}
+                imageType="offer_mobile"
+                previewMode="full"
+              />
+            </div>
+          </FormGridForBanners>
         )}
 
         {currentStep === 3 && (

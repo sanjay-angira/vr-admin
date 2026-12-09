@@ -15,6 +15,7 @@ import {
   FormCheckbox,
   FormQuill,
   FormTextarea,
+  FormGridForBanners,
 } from "./shared/FormFields";
 import { FormStepper } from "./shared/FormStepper";
 import { fetchCategoriesOptions, fetchOffersOptions } from "./shared/fetchOptions";
@@ -414,7 +415,7 @@ export function CategoryForm({ module, recordId }: AdminFormProps) {
         )}
 
         {currentStep === 2 && (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
+          <FormGridForBanners>
             <div className="col-span-5">
               <FormImageUpload
                 formik={formik}
@@ -456,38 +457,37 @@ export function CategoryForm({ module, recordId }: AdminFormProps) {
               />
             </div>
             <div className="col-span-3">
-            <FormImageUpload
-              formik={formik}
-              name="image3x2"
-              label="Category Image (3:2)"
-              uploadPath={UPLOAD_PATHS.categories.image}
-              imageType="category"
-              previewMode="full"
-            />
+              <FormImageUpload
+                formik={formik}
+                name="image3x2"
+                label="Category Image (3:2)"
+                uploadPath={UPLOAD_PATHS.categories.image}
+                imageType="category"
+                previewMode="full"
+              />
             </div>
             <div className="col-span-3">
-            <FormImageUpload
-              formik={formik}
-              name="video"
-              label="Category Video"
-              uploadPath={UPLOAD_PATHS.categories.video}
-              mediaType="video"
-              previewMode="full"
-            />
+              <FormImageUpload
+                formik={formik}
+                name="video"
+                label="Category Video"
+                uploadPath={UPLOAD_PATHS.categories.video}
+                mediaType="video"
+                previewMode="full"
+              />
             </div>
             <div className="col-span-3">
-            <FormImageUpload
-              formik={formik}
-              name="categoryIcon"
-              label="Category Icon (square image or SVG)"
-              uploadPath={UPLOAD_PATHS.categories.image}
-              imageType="category"
-              hint="Use a square, transparent icon for best results."
-              previewMode="full"
-            />
-
+              <FormImageUpload
+                formik={formik}
+                name="categoryIcon"
+                label="Category Icon (square image or SVG)"
+                uploadPath={UPLOAD_PATHS.categories.image}
+                imageType="category"
+                hint="Use a square, transparent icon for best results."
+                previewMode="full"
+              />
             </div>
-          </div>
+          </FormGridForBanners>
         )}
 
         {currentStep === 3 && (

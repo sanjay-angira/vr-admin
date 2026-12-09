@@ -8,6 +8,7 @@ import {
   FormActions,
   FormFullWidth,
   FormGrid,
+  FormGridForBanners,
   FormImageUpload,
   FormInput,
   FormToggle,
@@ -77,50 +78,64 @@ export function BannerForm({ module, recordId }: AdminFormProps) {
       submitError={formik.status as string | undefined}
     >
       <form onSubmit={formik.handleSubmit} className="space-y-8">
-        <FormGrid>
-          <FormImageUpload
-            formik={formik}
-            name="desktopImage"
-            label="Desktop Banner (3:1, max 1920px)"
-            required
-            uploadPath={UPLOAD_PATHS.banners}
-            imageType="banner"
-            previewMode="full"
-          />
-          <FormImageUpload
-            formik={formik}
-            name="tabletImage"
-            label="Tablet Banner (2:1, max 1200px)"
-            uploadPath={UPLOAD_PATHS.banners}
-            imageType="banner_tablet"
-            previewMode="full"
-          />
-          <FormImageUpload
-            formik={formik}
-            name="mobileImage"
-            label="Mobile Banner (3:2, max 800px)"
-            uploadPath={UPLOAD_PATHS.banners}
-            imageType="banner_mobile"
-            previewMode="full"
-          />
-          <FormInput
-            formik={formik}
-            name="bannerLink"
-            label="Banner Link"
-            required
-          />
-          <FormInput
-            formik={formik}
-            name="position"
-            label="Position"
-            type="number"
-            min="1"
-            required
-          />
-          <FormFullWidth>
-            <FormToggle formik={formik} name="status" label="Active Status" />
-          </FormFullWidth>
-        </FormGrid>
+        <FormGridForBanners>
+          <div className="col-span-5">
+            <FormImageUpload
+              formik={formik}
+              name="desktopImage"
+              label="Desktop Banner (3:1, max 1920px)"
+              required
+              uploadPath={UPLOAD_PATHS.banners}
+              imageType="banner"
+              previewMode="full"
+            />
+          </div>
+          <div className="col-span-4">
+            <FormImageUpload
+              formik={formik}
+              name="tabletImage"
+              label="Tablet Banner (2:1, max 1200px)"
+              uploadPath={UPLOAD_PATHS.banners}
+              imageType="banner_tablet"
+              previewMode="full"
+            />
+          </div>
+          <div className="col-span-3">
+            <FormImageUpload
+              formik={formik}
+              name="mobileImage"
+              label="Mobile Banner (3:2, max 800px)"
+              uploadPath={UPLOAD_PATHS.banners}
+              imageType="banner_mobile"
+              previewMode="full"
+            />
+          </div>
+          <div className="col-span-4">
+            <FormInput
+              formik={formik}
+              name="bannerLink"
+              label="Banner Link"
+              required
+            />
+          </div>
+          <div className="col-span-4">
+            <FormInput
+              formik={formik}
+              name="position"
+              label="Position"
+              type="number"
+              min="1"
+              required
+            />
+          </div>
+          <div className="col-span-4">
+            <FormToggle
+              formik={formik}
+              name="status"
+              label="Active Status"
+            />
+          </div>
+        </FormGridForBanners>
         <FormActions
           isEdit={isEdit}
           isSubmitting={formik.isSubmitting}
