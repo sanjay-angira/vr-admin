@@ -31,6 +31,36 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+.admin-login-page {
+  min-height: 100vh;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 10% 10%,
+      rgba(222, 232, 249, 0.45),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 90% 90%,
+      rgba(233, 226, 207, 0.35),
+      transparent 40%
+    ),
+    #faf9f5;
+}
+
+.admin-login-page::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  z-index: 0;
+  pointer-events: none;
+  transform: rotate(45deg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='84' viewBox='0 0 168 84'%3E%3Cpath d='M0 0H168 M0 42H168 M0 84H168 M0 0V42 M84 0V42 M168 0V42 M42 42V84 M126 42V84' fill='none' stroke='%23BEA069' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 168px 84px;
+}
+
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
