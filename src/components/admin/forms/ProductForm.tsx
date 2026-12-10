@@ -90,6 +90,8 @@ const variantSchema = Yup.object({
   packageWeightGrams: Yup.number()
     .moreThan(0, "Weight must be greater than zero")
     .required("Package weight is required"),
+  productVariantTags: Yup.string(),
+  productVariantOffers: Yup.array().of(Yup.number()),
   images: Yup.array().of(Yup.string()),
   variantAttributes: Yup.array().of(
     Yup.object({
@@ -106,6 +108,8 @@ const schema = Yup.object({
   productName: requiredString("Product name", 2),
   shortDescription: requiredString("Short description", 2),
   description: htmlMinLength("Description", 2),
+  certificate: Yup.string().url("Enter a valid certificate URL").nullable().transform((value) => value || ""),
+  productVideo: Yup.string().url("Enter a valid video URL").nullable().transform((value) => value || ""),
   warehouseId: Yup.string().required("Pickup address is required"),
   category: Yup.string(),
   childCategories: Yup.array().of(Yup.string()),
@@ -220,118 +224,137 @@ function VariantPanel({
 
       {expanded && (
         <div className="border-t border-zinc-100 px-5 py-5">
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <div className="col-span-full grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-              <Input
-                label="Variant Name"
-                required
-                name={`${prefix}.name`}
-                value={variant.name}
-                onChange={(event) => handleVariantNameChange(event.target.value)}
-                onBlur={formik.handleBlur}
-                error={getNestedError(formik.touched, formik.errors, `${prefix}.name`)}
-              />
-              <Input
-                label="SKU"
-                required
-                name={`${prefix}.sku`}
-                value={variant.sku}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={getNestedError(formik.touched, formik.errors, `${prefix}.sku`)}
-              />
-              <Input
-                label="Selling price"
-                required
-                name={`${prefix}.price`}
-                type="number"
-                step="0.01"
-                min="0"
-                value={variant.price}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={getNestedError(formik.touched, formik.errors, `${prefix}.price`)}
-              // hint="What the customer pays. Offers only raise the crossed MRP (e.g. ₹1000 + 50% off → MRP ₹2000)."
-              />
-              <Input
-                label="Stock"
-                required
-                name={`${prefix}.stock`}
-                type="number"
-                min="0"
-                value={variant.stock}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={getNestedError(formik.touched, formik.errors, `${prefix}.stock`)}
-              />
-            </div>
-            <div className="col-span-full grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-              <Input
-                label="Package Height (cm)"
-                required
-                name={`${prefix}.packageHeightCm`}
-                type="number"
-                min="0.01"
-                step="0.01"
-                value={variant.packageHeightCm}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={getNestedError(
-                  formik.touched,
-                  formik.errors,
-                  `${prefix}.packageHeightCm`,
-                )}
-              />
-              <Input
-                label="Package Width (cm)"
-                required
-                name={`${prefix}.packageWidthCm`}
-                type="number"
-                min="0.01"
-                step="0.01"
-                value={variant.packageWidthCm}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={getNestedError(
-                  formik.touched,
-                  formik.errors,
-                  `${prefix}.packageWidthCm`,
-                )}
-              />
-              <Input
-                label="Package Length (cm)"
-                required
-                name={`${prefix}.packageLengthCm`}
-                type="number"
-                min="0.01"
-                step="0.01"
-                value={variant.packageLengthCm}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={getNestedError(
-                  formik.touched,
-                  formik.errors,
-                  `${prefix}.packageLengthCm`,
-                )}
-              />
-              <Input
-                label="Package Weight (g)"
-                required
-                name={`${prefix}.packageWeightGrams`}
-                type="number"
-                min="0.01"
-                step="0.01"
-                value={variant.packageWeightGrams}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={getNestedError(
-                  formik.touched,
-                  formik.errors,
-                  `${prefix}.packageWeightGrams`,
-                )}
-              />
-            </div>
+          <div className="col-span-full grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+            <Input
+              label="Variant Name"
+              required
+              name={`${prefix}.name`}
+              value={variant.name}
+              onChange={(event) => handleVariantNameChange(event.target.value)}
+              onBlur={formik.handleBlur}
+              error={getNestedError(formik.touched, formik.errors, `${prefix}.name`)}
+            />
+            <Input
+              label="SKU"
+              required
+              name={`${prefix}.sku`}
+              value={variant.sku}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={getNestedError(formik.touched, formik.errors, `${prefix}.sku`)}
+            />
+            <Input
+              label="Selling price"
+              required
+              name={`${prefix}.price`}
+              type="number"
+              step="0.01"
+              min="0"
+              value={variant.price}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={getNestedError(formik.touched, formik.errors, `${prefix}.price`)}
+            />
+            <Input
+              label="Stock"
+              required
+              name={`${prefix}.stock`}
+              type="number"
+              min="0"
+              value={variant.stock}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={getNestedError(formik.touched, formik.errors, `${prefix}.stock`)}
+            />
 
+            <div className="col-span-2">
+              <FormMultiDropdown
+                label="Variant Offers"
+                value={variant.productVariantOffers}
+                onChange={(values) =>
+                  formik.setFieldValue(`${prefix}.productVariantOffers`, values)
+                }
+                onBlur={() =>
+                  formik.setFieldTouched(`${prefix}.productVariantOffers`, true)
+                }
+                options={offers}
+                placeholder="Select offers for this variant"
+              />
+            </div>
+            <div className="col-span-2">
+              <Input
+                label="Variant Tag"
+                name={`${prefix}.productVariantTags`}
+                value={variant.productVariantTags}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                placeholder="Enter a tag for this variant"
+              />
+            </div>
+            <Input
+              label="Package Height (cm)"
+              required
+              name={`${prefix}.packageHeightCm`}
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={variant.packageHeightCm}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={getNestedError(
+                formik.touched,
+                formik.errors,
+                `${prefix}.packageHeightCm`,
+              )}
+            />
+            <Input
+              label="Package Width (cm)"
+              required
+              name={`${prefix}.packageWidthCm`}
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={variant.packageWidthCm}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={getNestedError(
+                formik.touched,
+                formik.errors,
+                `${prefix}.packageWidthCm`,
+              )}
+            />
+            <Input
+              label="Package Length (cm)"
+              required
+              name={`${prefix}.packageLengthCm`}
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={variant.packageLengthCm}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={getNestedError(
+                formik.touched,
+                formik.errors,
+                `${prefix}.packageLengthCm`,
+              )}
+            />
+            <Input
+              label="Package Weight (g)"
+              required
+              name={`${prefix}.packageWeightGrams`}
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={variant.packageWeightGrams}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={getNestedError(
+                formik.touched,
+                formik.errors,
+                `${prefix}.packageWeightGrams`,
+              )}
+            />
 
             <div className="col-span-full">
               <FormQuillEditor
@@ -343,7 +366,6 @@ function VariantPanel({
                 placeholder="Variant Description"
               />
             </div>
-
 
             <div className="col-span-full">
               <MultiImageUploadField
@@ -463,6 +485,7 @@ function VariantPanel({
               </div>
             )}
 
+
             <div className="col-span-full flex justify-end">
               {canRemove && (
                 <Button type="button" variant="secondary" onClick={onRemove}>
@@ -471,6 +494,7 @@ function VariantPanel({
                 </Button>
               )}
             </div>
+
           </div>
         </div>
       )}
@@ -562,6 +586,7 @@ export function ProductForm({ module, recordId }: AdminFormProps) {
               ? Number(variant.packageWeightGrams)
               : ("" as const),
           productVariantOffers: normalizeIds(variant.productVariantOffers ?? variant.productOffers),
+          productVariantTags: String(variant.productVariantTags ?? ""),
           images: normalizeImageArray(
             variant.images ?? variant.variantImages ?? variant.image
           ),
@@ -586,6 +611,8 @@ export function ProductForm({ module, recordId }: AdminFormProps) {
         productName: String(record.productName ?? ""),
         shortDescription: String(record.shortDescription ?? ""),
         description: String(record.description ?? ""),
+        certificate: String(record.certificate ?? ""),
+        productVideo: String(record.productVideo ?? ""),
         warehouseId: String(record.warehouseId ?? (record.warehouse as { id?: number })?.id ?? ""),
         category: String((record.category as { id?: number })?.id ?? record.category ?? ""),
         childCategories: [],
@@ -843,6 +870,26 @@ export function ProductForm({ module, recordId }: AdminFormProps) {
                   onBlur={() => formik.setFieldTouched("description", true)}
                   error={getNestedError(formik.touched, formik.errors, "description")}
                 />
+              </FormFullWidth>
+
+              <FormFullWidth>
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                  <FormImageUpload
+                    formik={formik}
+                    name="certificate"
+                    label="Product Certificate"
+                    uploadPath={UPLOAD_PATHS.productCertificate}
+                    previewMode="full"
+                  />
+                  <FormImageUpload
+                    formik={formik}
+                    name="productVideo"
+                    label="Product Video"
+                    uploadPath={UPLOAD_PATHS.productVideo}
+                    mediaType="video"
+                    previewMode="full"
+                  />
+                </div>
               </FormFullWidth>
 
               <FormFullWidth>

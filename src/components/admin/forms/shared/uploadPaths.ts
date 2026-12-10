@@ -1,6 +1,8 @@
 /** S3 folder paths — aligned with vr-admin upload paths. */
 export const UPLOAD_PATHS = {
   products: "/products/images",
+  productCertificate: "/products/certificates",
+  productVideo: "/products/videos",
   variantImages: "/products/variant-images",
   categories: {
     image: "/product-category/images",

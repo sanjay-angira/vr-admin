@@ -225,6 +225,7 @@ export type ProductVariant = {
   packageWidthCm: number | "";
   packageLengthCm: number | "";
   packageWeightGrams: number | "";
+  productVariantTags: string;
   productVariantOffers: number[];
   images: string[];
   variantAttributes: VariantAttributeValue[];
@@ -256,6 +257,8 @@ export type ProductFormValues = {
   productName: string;
   shortDescription: string;
   description: string;
+  certificate: string;
+  productVideo: string;
   warehouseId: string;
   category: string;
   childCategories: string[];
@@ -290,6 +293,7 @@ export const emptyVariant = (): ProductVariant => ({
   packageWidthCm: "",
   packageLengthCm: "",
   packageWeightGrams: "",
+  productVariantTags: "",
   productVariantOffers: [],
   images: [],
   variantAttributes: [],
@@ -299,6 +303,8 @@ export const productFormInitialValues: ProductFormValues = {
   productName: "",
   shortDescription: "",
   description: "",
+  certificate: "",
+  productVideo: "",
   warehouseId: "",
   category: "",
   childCategories: [],
@@ -519,6 +525,8 @@ export function buildProductPayload(
     productName: values.productName,
     shortDescription: values.shortDescription,
     description: values.description,
+    certificate: values.certificate.trim() || null,
+    productVideo: values.productVideo.trim() || null,
     isActive: values.isActive,
     isFeatured: values.isFeatured,
     newArrival: values.newArrival,
@@ -542,7 +550,11 @@ export function buildProductPayload(
         packageLengthCm: Number(variant.packageLengthCm),
         packageWeightGrams: Number(variant.packageWeightGrams),
         sku: variant.sku.trim(),
+        productVariantTags: variant.productVariantTags.trim() || null,
       };
+      variantPayload.productVariantOffers = normalizeNumberArray(
+        variant.productVariantOffers
+      );
       const variantImages = normalizeImageArray(variant.images).map((url, idx) =>
         imagePayloadFromUrl(url, idx + 1),
       );
