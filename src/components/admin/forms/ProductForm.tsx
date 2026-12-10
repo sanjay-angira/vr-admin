@@ -873,26 +873,6 @@ export function ProductForm({ module, recordId }: AdminFormProps) {
               </FormFullWidth>
 
               <FormFullWidth>
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                  <FormImageUpload
-                    formik={formik}
-                    name="certificate"
-                    label="Product Certificate"
-                    uploadPath={UPLOAD_PATHS.productCertificate}
-                    previewMode="full"
-                  />
-                  <FormImageUpload
-                    formik={formik}
-                    name="productVideo"
-                    label="Product Video"
-                    uploadPath={UPLOAD_PATHS.productVideo}
-                    mediaType="video"
-                    previewMode="full"
-                  />
-                </div>
-              </FormFullWidth>
-
-              <FormFullWidth>
                 <FormMultiDropdown
                   label="Product Attributes"
                   value={formik.values.attributeIds}
@@ -1225,24 +1205,35 @@ export function ProductForm({ module, recordId }: AdminFormProps) {
                 deletable
                 onDeleteOption={handleDeleteTag}
               />
-              <FormFullWidth>
-                <FormMultiDropdown
-                  label="Apply Offers"
-                  value={formik.values.productOffers}
-                  onChange={(values) => formik.setFieldValue("productOffers", values)}
-                  onBlur={() => formik.setFieldTouched("productOffers", true)}
-                  options={offers}
-                />
-              </FormFullWidth>
+              <FormMultiDropdown
+                label="Apply Offers"
+                value={formik.values.productOffers}
+                onChange={(values) => formik.setFieldValue("productOffers", values)}
+                onBlur={() => formik.setFieldTouched("productOffers", true)}
+                options={offers}
+              />
 
-              <FormFullWidth>
-                <FormMultiDropdown
-                  label="Frequently Bought Together"
-                  value={formik.values.frequentlyBoughtTogether}
-                  onChange={(values) => formik.setFieldValue("frequentlyBoughtTogether", values)}
-                  options={products}
-                />
-              </FormFullWidth>
+              <FormMultiDropdown
+                label="Frequently Bought Together"
+                value={formik.values.frequentlyBoughtTogether}
+                onChange={(values) => formik.setFieldValue("frequentlyBoughtTogether", values)}
+                options={products}
+              />
+              <FormImageUpload
+                formik={formik}
+                name="certificate"
+                label="Product Certificate"
+                uploadPath={UPLOAD_PATHS.productCertificate}
+                previewMode="full"
+              />
+              <FormImageUpload
+                formik={formik}
+                name="productVideo"
+                label="Product Video"
+                uploadPath={UPLOAD_PATHS.productVideo}
+                mediaType="video"
+                previewMode="full"
+              />
               <div className="col-span-full grid grid-cols-1 gap-5 md:grid-cols-4">
                 <FormToggle formik={formik} name="isActive" label="Active Status" />
                 <FormToggle formik={formik} name="isFeatured" label="Featured" />
