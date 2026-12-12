@@ -514,7 +514,7 @@ export function buildProductPayload(
   values: ProductFormValues,
   attributeMetaById: Record<number, AttributeMeta> = {}
 ): Record<string, unknown> {
-  const productOffers = normalizeNumberArray(values.productOffers);
+  const productOffers = normalizeNumberArray(values.productOffers).slice(0, 1);
   const productTags = normalizeNumberArray(values.productTags);
   const frequentlyBoughtTogether = normalizeNumberArray(values.frequentlyBoughtTogether);
   const attributes = values.attributeIds
@@ -554,7 +554,7 @@ export function buildProductPayload(
       };
       variantPayload.productVariantOffers = normalizeNumberArray(
         variant.productVariantOffers
-      );
+      ).slice(0, 1);
       const variantImages = normalizeImageArray(variant.images).map((url, idx) =>
         imagePayloadFromUrl(url, idx + 1),
       );

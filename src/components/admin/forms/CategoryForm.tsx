@@ -10,7 +10,6 @@ import {
   FormFullWidth,
   FormImageUpload,
   FormInput,
-  FormMultiSelect,
   FormSelect,
   FormCheckbox,
   FormQuill,
@@ -33,7 +32,7 @@ type Values = {
   shortDescription: string;
   description: string;
   parentId: string;
-  offerIds: number[];
+  offerId: number | "";
   isActive: boolean;
   showOnHomePage: boolean;
   useAsHeroBanner: boolean;
@@ -86,7 +85,7 @@ const initialValues: Values = {
   shortDescription: "",
   description: "",
   parentId: "",
-  offerIds: [],
+  offerId: "",
   isActive: true,
   showOnHomePage: false,
   useAsHeroBanner: false,
@@ -122,7 +121,7 @@ const schema = Yup.object({
   shortDescription: requiredString("Short description", 3, SHORT_DESC_MAX),
   description: htmlMinLength("Description", 3),
   parentId: Yup.string(),
-  offerIds: Yup.array().of(Yup.number()),
+  offerId: Yup.mixed(),
   isActive: activeField,
   showOnHomePage: Yup.boolean(),
   useAsHeroBanner: Yup.boolean(),
@@ -234,16 +233,19 @@ export function CategoryForm({ module, recordId }: AdminFormProps) {
     validationSchema: schema,
     mapRecordToValues: (r) => {
       const seo = (r.seo ?? {}) as Record<string, unknown>;
+      const assignedOfferId =
+        (r.categoryOffer as { id?: number } | null)?.id ??
+        (Array.isArray(r.categoryOffers)
+          ? (r.categoryOffers as Array<{ id: number }>)[0]?.id
+        : Array.isArray(r.offerIds)
+          ? (r.offerIds as number[])[0]
+          : undefined);
       return {
         categoryName: String(r.categoryName ?? ""),
         shortDescription: String(r.shortDescription ?? ""),
         description: String(r.description ?? ""),
         parentId: String(r.parentId ?? (r.parent as { id?: number })?.id ?? ""),
-        offerIds: Array.isArray(r.categoryOffers)
-          ? (r.categoryOffers as Array<{ id: number }>).map((o) => o.id)
-          : Array.isArray(r.offerIds)
-            ? (r.offerIds as number[])
-            : [],
+        offerId: assignedOfferId ? Number(assignedOfferId) : "",
         isActive: Boolean(r.isActive ?? true),
         showOnHomePage: Boolean(r.showOnHomePage ?? false),
         useAsHeroBanner: Boolean(r.useAsHeroBanner ?? false),
@@ -281,7 +283,7 @@ export function CategoryForm({ module, recordId }: AdminFormProps) {
       shortDescription: v.shortDescription,
       description: v.description,
       parentId: v.parentId ? Number(v.parentId) : null,
-      offerIds: (v.offerIds ?? []).map((id) => Number(id)).filter((id) => Number.isFinite(id)),
+      offerIds: v.offerId === "" ? [] : [Number(v.offerId)],
       isActive: v.isActive,
       showOnHomePage: v.showOnHomePage,
       useAsHeroBanner: v.useAsHeroBanner,
@@ -643,11 +645,11 @@ export function CategoryForm({ module, recordId }: AdminFormProps) {
         {currentStep === 4 && (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <FormFullWidth>
-              <FormMultiSelect
+              <FormSelect
                 formik={formik}
-                name="offerIds"
-                label="Select Offers"
-                options={offers}
+                name="offerId"
+                label="Select Offer"
+                options={[{ label: "No offer", value: "" }, ...offers]}
               />
             </FormFullWidth>
             <div className="col-span-full grid grid-cols-1 gap-5 md:grid-cols-4">

@@ -91,7 +91,7 @@ const variantSchema = Yup.object({
     .moreThan(0, "Weight must be greater than zero")
     .required("Package weight is required"),
   productVariantTags: Yup.string(),
-  productVariantOffers: Yup.array().of(Yup.number()),
+  productVariantOffers: Yup.array().of(Yup.number()).max(1, "Select only one offer"),
   images: Yup.array().of(Yup.string()),
   variantAttributes: Yup.array().of(
     Yup.object({
@@ -114,7 +114,7 @@ const schema = Yup.object({
   category: Yup.string(),
   childCategories: Yup.array().of(Yup.string()),
   isActive: activeField,
-  productOffers: Yup.array().of(Yup.number()),
+  productOffers: Yup.array().of(Yup.number()).max(1, "Select only one offer"),
   productTags: Yup.array().of(Yup.number()),
   frequentlyBoughtTogether: Yup.array().of(Yup.number()),
   attributeIds: Yup.array().of(Yup.number()),
@@ -268,17 +268,20 @@ function VariantPanel({
             />
 
             <div className="col-span-2">
-              <FormMultiDropdown
-                label="Variant Offers"
-                value={variant.productVariantOffers}
-                onChange={(values) =>
-                  formik.setFieldValue(`${prefix}.productVariantOffers`, values)
+              <FormDropdown
+                label="Variant Offer"
+                value={variant.productVariantOffers[0] ?? ""}
+                onChange={(value) =>
+                  formik.setFieldValue(
+                    `${prefix}.productVariantOffers`,
+                    value ? [Number(value)] : [],
+                  )
                 }
                 onBlur={() =>
                   formik.setFieldTouched(`${prefix}.productVariantOffers`, true)
                 }
-                options={offers}
-                placeholder="Select offers for this variant"
+                options={[{ label: "No offer", value: "" }, ...offers]}
+                placeholder="Select one offer"
               />
             </div>
             <div className="col-span-2">
@@ -585,7 +588,13 @@ export function ProductForm({ module, recordId }: AdminFormProps) {
             variant.packageWeightGrams != null
               ? Number(variant.packageWeightGrams)
               : ("" as const),
-          productVariantOffers: normalizeIds(variant.productVariantOffers ?? variant.productOffers),
+          productVariantOffers: normalizeIds(
+            Array.isArray(variant.productVariantOffers ?? variant.productOffers)
+              ? variant.productVariantOffers ?? variant.productOffers
+              : variant.productVariantOffer
+                ? [variant.productVariantOffer]
+                : []
+          ).slice(0, 1),
           productVariantTags: String(variant.productVariantTags ?? ""),
           images: normalizeImageArray(
             variant.images ?? variant.variantImages ?? variant.image
@@ -620,7 +629,13 @@ export function ProductForm({ module, recordId }: AdminFormProps) {
         isFeatured: Boolean(record.isFeatured ?? false),
         newArrival: Boolean(record.newArrival ?? false),
         bestSeller: Boolean(record.bestSeller ?? false),
-        productOffers: normalizeIds(record.productOffers),
+        productOffers: normalizeIds(
+          Array.isArray(record.productOffers)
+            ? record.productOffers
+            : record.productOffer
+              ? [record.productOffer]
+              : []
+        ).slice(0, 1),
         productTags: normalizeIds(record.productTags ?? record.tags),
         frequentlyBoughtTogether: normalizeIds(record.frequentlyBoughtTogether),
         attributeIds,
@@ -1205,12 +1220,18 @@ export function ProductForm({ module, recordId }: AdminFormProps) {
                 deletable
                 onDeleteOption={handleDeleteTag}
               />
-              <FormMultiDropdown
-                label="Apply Offers"
-                value={formik.values.productOffers}
-                onChange={(values) => formik.setFieldValue("productOffers", values)}
+              <FormDropdown
+                label="Product Offer"
+                value={formik.values.productOffers[0] ?? ""}
+                onChange={(value) =>
+                  formik.setFieldValue(
+                    "productOffers",
+                    value ? [Number(value)] : [],
+                  )
+                }
                 onBlur={() => formik.setFieldTouched("productOffers", true)}
-                options={offers}
+                options={[{ label: "No offer", value: "" }, ...offers]}
+                placeholder="Select one offer"
               />
 
               <FormMultiDropdown
