@@ -4,6 +4,7 @@ import type { ComponentType } from "react";
 import type { AdminModuleKey } from "@/components/admin/commonTable/adminModuleTable.config";
 import type { AdminFormProps } from "./types";
 import { AttributeForm } from "./AttributeForm";
+import { AnnouncementBarForm } from "./AnnouncementBarForm";
 import { BannerForm } from "./BannerForm";
 import { BlogCategoryForm } from "./BlogCategoryForm";
 import { BlogForm } from "./BlogForm";
@@ -27,6 +28,7 @@ const adminFormRegistry: Partial<
   brands: BrandForm,
   attributes: AttributeForm,
   offers: OfferForm,
+  announcements: AnnouncementBarForm,
   coupons: CouponForm,
   banners: BannerForm,
   "cms-pages": CmsPageForm,

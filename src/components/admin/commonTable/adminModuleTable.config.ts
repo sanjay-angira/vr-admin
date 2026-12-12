@@ -2,6 +2,7 @@ import type { DataTableAction } from "@/components/common/DataTable";
 import type { AdminTableColumnDefinition } from "@/components/admin/commonTable/staticAdminTableColumns";
 import {
   AttributeComponentColumns,
+  AnnouncementBarComponentColumns,
   BannerComponentColumns,
   BlogCategoryComponentColumns,
   BlogComponentColumns,
@@ -27,6 +28,7 @@ export type AdminModuleKey =
   | "offers"
   | "coupons"
   | "banners"
+  | "announcements"
   | "cms-pages"
   | "blogs"
   | "blog-categories"
@@ -104,6 +106,13 @@ export const adminModuleTableConfig: Record<
     columns: BannerComponentColumns,
     actions: ["add", "view", "edit", "delete"],
     addLabel: "Add banner",
+  },
+  announcements: {
+    label: "Announcements",
+    description: "Manage messages shown in the storefront announcement",
+    columns: AnnouncementBarComponentColumns,
+    actions: ["add", "view", "edit", "delete"],
+    addLabel: "Add announcement",
   },
   blogs: {
     label: "Blog Posts",

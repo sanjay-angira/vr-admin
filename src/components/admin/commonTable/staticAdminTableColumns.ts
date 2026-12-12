@@ -200,6 +200,15 @@ export const BannerComponentColumns: AdminTableColumnDefinition[] = [
   { label: "Actions", property: "actions", type: "button", datatype: "button", visible: true, cssClasses: ["font-medium"] },
 ];
 
+export const AnnouncementBarComponentColumns: AdminTableColumnDefinition[] = [
+  { label: "ID", property: "id", type: "text", datatype: "id", visible: true, cssClasses: ["font-medium"] },
+  { label: "Message", property: "message", type: "text", datatype: "text", visible: true, cssClasses: ["font-medium"] },
+  { label: "Position", property: "position", type: "text", datatype: "text", visible: true, cssClasses: ["font-medium"] },
+  { label: "Active", property: "isActive", type: "text", datatype: "status", visible: true, cssClasses: ["font-medium"] },
+  { label: "Updated On", property: "updatedAt", type: "text", datatype: "date", visible: true, cssClasses: ["font-medium"] },
+  { label: "Actions", property: "actions", type: "button", datatype: "button", visible: true },
+];
+
 export const OrdersComponentColumns: AdminTableColumnDefinition[] = [
   { label: "ID", property: "id", type: "text", datatype: "id", visible: true, cssClasses: ["font-medium"] },
   { label: "Order #", property: "orderNumber", type: "text", datatype: "text", visible: true, cssClasses: ["font-medium"] },

@@ -7,6 +7,7 @@ export const ADMIN_FORM_MODULES = [
   "brands",
   "attributes",
   "offers",
+  "announcements",
   "coupons",
   "banners",
   "blogs",

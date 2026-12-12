@@ -170,6 +170,15 @@ export const API_ENDPOINTS = {
     DELETE: (id: number | string) => `banners/${id}`,
   },
 
+  ANNOUNCEMENTS: {
+    LIST: "announcements",
+    ACTIVE: "announcements/active",
+    CREATE: "announcements",
+    DETAILS: (id: number | string) => `announcements/${id}`,
+    UPDATE: (id: number | string) => `announcements/${id}`,
+    DELETE: (id: number | string) => `announcements/${id}`,
+  },
+
   CMS_PAGES: {
     LIST: "cms-pages",
     CREATE: "cms-pages",

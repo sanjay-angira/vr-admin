@@ -63,6 +63,11 @@ export const adminMenuSections: AdminMenuSection[] = [
         href: "/banners",
         icon: "image",
       },
+      {
+        label: "Announcements",
+        href: "/announcements",
+        icon: "megaphone",
+      },
     ],
   },
   {
